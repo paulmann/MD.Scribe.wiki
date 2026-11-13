@@ -31,9 +31,6 @@ server {
         fastcgi_pass unix:/run/php/php8.5-fpm.sock;
         fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
     }
-
-    # browsers expect JSON for the PWA manifest
-    types { application/manifest+json webmanifest; }
 }
 ```
 
@@ -70,27 +67,29 @@ chmod 640 .md.ini
 
 `storage/logs/setup.log` (the one-time setup code) is created 0600 and should stay that way.
 
-## MIME type for the PWA manifest
+## The PWA manifest needs no server configuration
 
-`.webmanifest` is not in most `mime.types` files, so the manifest is served as
-`application/octet-stream`. Browsers still accept it, but devtools reports a bad type and the
-one-line fix is cheap:
+`?api=manifest` returns the manifest with `Content-Type: application/manifest+json`
+and the layout links to it, so nothing depends on the host knowing `.webmanifest`.
+
+Do **not** "fix" the static `public/manifest.webmanifest` with a `types { }` block:
+that block *replaces* the whole inherited MIME table (Debian's `mime.types` is
+itself wrapped in one), and every `.css`/`.js`/`.svg` on the host becomes
+`application/octet-stream` — the site then renders unstyled. Measured on nginx
+1.24. If you need the static file typed, map only the extension:
 
 ```nginx
-types { application/manifest+json webmanifest; }
+location ~ \.webmanifest$ {
+    default_type application/manifest+json;
+    try_files $uri =404;
+}
 ```
-
-```apache
-AddType application/manifest+json .webmanifest
-```
-
-`sw.js` needs nothing: `.js` is already `application/javascript`.
 
 ## Verified installations
 
 | Host | Layout | PHP | Checked |
 | --- | --- | --- | --- |
-| Ubuntu 26.04, nginx, PHP-FPM per-site pool | A, mounted in a sub-directory next to another application | 8.5.12 | viewer, library, tags, search operators, missing document → 404, manifest and `sw.js` served, machine API `status` / `conflicts` / `install dry_run` (948 files verified against the release archive), `public/updater.php` bridge |
+| Ubuntu 26.04, nginx, PHP-FPM per-site pool | A, mounted in a sub-directory next to another application | 8.5.12 | viewer, library, tags, search operators, missing document → 404, `?api=manifest` answering `application/manifest+json`, `sw.js` served, tables fitting the reading column (734px in a 736px column, 0 clipped cells), machine API `status` / `conflicts` / `install dry_run` (949 files verified against the release archive), `public/updater.php` bridge |
 
 ## Upgrading
 

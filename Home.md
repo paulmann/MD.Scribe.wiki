@@ -4,7 +4,7 @@ A self-hosted Markdown documentation platform: point it at a folder of `.md` fil
 CommonMark/GFM viewer, a searchable library, themes and an admin panel with an editor, revisions,
 backups and a self-updater. Plain PHP — no database, no framework, no build step on the server.
 
-**Version 3.4.3 "Keystone" · PHP 8.5 (floor 8.5.0, verified on 8.5.12) · MIT licence.**
+**Version 3.4.4 "Keystone" · PHP 8.5 (floor 8.5.0, verified on 8.5.12) · MIT licence.**
 
 | | |
 | --- | --- |

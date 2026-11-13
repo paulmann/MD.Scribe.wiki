@@ -3,7 +3,7 @@
 ## Commands
 
 ```bash
-composer test              # PHPUnit — 206 tests, 657 assertions
+composer test              # PHPUnit — 214 tests, 679 assertions
 composer stan              # PHPStan level 6, strict types
 composer check             # both
 php tools/build-manifest.php   # regenerate config/manifest.json (release step only)
@@ -22,7 +22,7 @@ pwsh -NoProfile -File tools/Invoke-ProjectDoctrine.ps1
 
 Nine checks over the project's own conventions (version carriers, manifest freshness, sanitizer
 allowlist shape, cache key content, admin page registration, wikilink contract and more). Baseline at
-3.4.3 on PHP 8.5.12: **0 errors, 0 warnings**. A red run is a real finding — but compare with the
+3.4.4 on PHP 8.5.12: **0 errors, 0 warnings**. A red run is a real finding — but compare with the
 baseline before blaming your change.
 
 ## Continuous integration

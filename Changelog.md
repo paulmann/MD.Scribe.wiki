@@ -3,6 +3,19 @@
 The repository's [`CHANGELOG.md`](https://github.com/paulmann/MD.Scribe/blob/main/CHANGELOG.md) is the
 source of truth. This page is a summary of the current line.
 
+## 3.4.4 "Keystone" — 2026-11-13
+
+Found by looking at the rendered page, not at the status codes.
+
+**Fixed**
+
+- **Wide tables were clipped at the column edge.** Document tables were drawn at their unwrapped content width with `nowrap` headers, so a table wider than the reading column ran past it and the text was cut mid-word. Measured: a 736px column held an 896px table; after the fix the same table is 734px with zero clipped cells and the text wraps.
+- **The documented MIME fix could break a whole vhost.** The guide advised a `types { application/manifest+json webmanifest; }` block to type the manifest. A `types` block *replaces* the inherited MIME table, so every `.css`, `.js` and `.svg` became `application/octet-stream` and the site rendered unstyled — measured on nginx 1.24 on the host this was deployed to. The guides now warn against it and map only the extension.
+
+**Changed**
+
+- The web app manifest is served by the application (`?api=manifest`) with `Content-Type: application/manifest+json`, so no host MIME rule is needed; sub-directory installs get the right `scope`/`start_url` (`/docs/`). The static file remains as a fallback.
+
 ## 3.4.3 "Keystone" — 2026-11-13
 
 Patch on top of 3.4.0. Everything below 3.4.0 is included.
