@@ -20,7 +20,7 @@ dedicated regression tests.
 pwsh -NoProfile -File tools/Invoke-ProjectDoctrine.ps1
 ```
 
-Nine checks over the project's own conventions (version carriers, manifest freshness, sanitizer
+Checks over the project's own conventions (version carriers, manifest freshness, sanitizer
 allowlist shape, cache key content, admin page registration, wikilink contract and more). Baseline at
 3.4.4 on PHP 8.5.12: **0 errors, 0 warnings**. A red run is a real finding — but compare with the
 baseline before blaming your change.
