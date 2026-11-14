@@ -22,7 +22,7 @@ pwsh -NoProfile -File tools/Invoke-ProjectDoctrine.ps1
 
 Checks over the project's own conventions (version carriers, manifest freshness, sanitizer
 allowlist shape, cache key content, admin page registration, wikilink contract and more). Baseline at
-3.6.0 on PHP 8.5.12: **0 errors, 0 warnings** (12 checks). A red run is a real finding — but compare with the
+3.6.1 on PHP 8.5.12: **0 errors, 0 warnings** (12 checks). A red run is a real finding — but compare with the
 baseline before blaming your change.
 
 ## Continuous integration

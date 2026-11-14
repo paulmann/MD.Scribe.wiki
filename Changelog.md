@@ -3,6 +3,64 @@
 The repository's [`CHANGELOG.md`](https://github.com/paulmann/MD.Scribe/blob/main/CHANGELOG.md) is the
 source of truth. This page is a summary of the current line.
 
+## 3.6.1 "Cachet" — 2026-11-14
+
+A cachet is the seal stamped on a document to prove it is genuine — one step past 3.6.0's
+signet, and the point of this release: the artifact, its digest and the deployed tree come
+from one command.
+
+### Added
+
+- **`tools/build-release.php` — the release artifact in one command.** It clones the release
+  commit (`--no-hardlinks`), installs runtime dependencies only, regenerates the manifest
+  *inside* that clone, checks that the code version, the manifest and `--version` agree,
+  re-verifies every manifest entry against its file, and writes a flat archive plus its
+  `.sha256`. It refuses a dirty tree without `--commit`, a file changed after the manifest was
+  built, a missing manifest entry and a shipped file the manifest never mentions — naming the
+  file each time. `--dry-run` writes nothing; `--verify-only=<dir>` re-checks any tree.
+- **Reproducible archives.** Two builds of one commit used to give the same size and a
+  different `sha256`. Both wall-clock dependencies were found and pinned to the commit time:
+  the manifest's `generated` field (`tools/build-manifest.php` honours `SOURCE_DATE_EPOCH`;
+  behaviour is unchanged when it is unset) and every file's mtime, which the zip records. Two
+  builds of one commit are now byte-identical, so a published digest describes a build rather
+  than a moment.
+
+### Fixed
+
+- **The CSP header no longer repeats `img-src` sources.** With `ALLOW_EXTERNAL_IMAGES` on,
+  the header read `img-src 'self' blob: data: https: data:` — the base of the directive already
+  ended in `data:` and the switch appended it again. A browser ignores the repeat, which is
+  why it survived: the header is read by the browser and by no check in the project. The policy
+  is now assembled in `src/Core/ContentSecurityPolicy.php`, which collects sources per
+  directive and de-duplicates them; five tests pin it, including the exact production value.
+- **`php tools/build-manifest.php` in a working tree no longer lists local scratch
+  directories.** It walked the filesystem and knew nothing about `.work/`, `.wiki/`, `.zwork/`
+  or `.ragraf/`, so a manifest generated in a checkout came out at 5 139 entries and 1 122 MB —
+  a gigabyte of the project's own code index, listed as shippable. Which files ship
+  (`ReleaseBuilder::ships()`) and which the manifest describes (`inManifest()`) are now two
+  named predicates in one place: `content/` and `tests/` travel in the archive but are never
+  described, because an update must not replace the owner's documents. After the change:
+  987 entries, 12.2 MB.
+
+### Changed
+
+- **The opcache window is measured, not assumed** — see
+  [Updates](Updates#how-long-the-window-actually-is-measured-2026-11-14): 61 s without a reset
+  on the live pool, the first request with a token-scoped `opcache_reset()`, and one second on
+  a real deploy.
+
+### Verification
+
+- PHPUnit `OK (234 tests, 839 assertions)`, PHPStan level 6 clean, doctrine checker 12 checks
+  with 0 errors and 0 warnings.
+- Archive `MD.Scribe-3.6.1.zip`, 4 261 196 bytes, sha256
+  `723a44291812545065ff91e8bfc84f51611d6354f0b0ba8f75278b9d836f9f43`, 987 manifest entries,
+  1021 files, flat layout. `tools/verify-release.php` against the built archive and against the
+  published asset: 17 checks each, 0 failed.
+- Deployed to a live host: tree fingerprint
+  `14746534056189ab9b18a28b67ebadf1d71a164f41c7ac4d416416021083944d` (987 entries, 3.6.1), page
+  fingerprint `5385cb50f3fb681cccd9b4d1c23d463e7a47efc46587abb7fdc128b883896c41` (76 326 bytes).
+
 ## 3.6.0 "Signet" — 2026-11-14
 
 **Added**

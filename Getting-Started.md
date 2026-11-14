@@ -5,7 +5,7 @@
 Either take the release archive (it ships `vendor/`, so Composer is not needed on the host):
 
 ```bash
-unzip MD.Scribe-3.6.0.zip -d /var/www/docs
+unzip MD.Scribe-3.6.1.zip -d /var/www/docs
 chown -R www-data:www-data /var/www/docs/storage
 ```
 

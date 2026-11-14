@@ -56,15 +56,32 @@ the panel. A restore always writes a `…-pre-restore` snapshot first.
 ## After an update
 
 The new files are on disk, but PHP may still execute the old bytecode, and the page keeps
-naming the previous version. Measured on a PHP-FPM host on 2026-11-14: after switching a
-release the site reported the old version for minutes, and `systemctl reload` did **not**
-help — a graceful reload sends `SIGUSR2` and the shared opcache segment survives it.
-
-The reason is worth knowing, because it is not the usual "validate_timestamps" story:
+naming the previous version. The reason is not the usual "validate_timestamps" story:
 **opcache keys a script by the path it was asked for, not by the target of the symlink.**
 When the request path (`public/mdscribe/index.php`) is stable and the symlink moves, the
 cached entry keeps its key with `ts=0` — no timestamp to compare — and the old bytecode
-keeps running.
+keeps running. `systemctl reload` does not help either: a graceful reload sends `SIGUSR2`
+and the shared opcache segment survives it.
+
+### How long the window actually is (measured 2026-11-14)
+
+Read from inside a worker on the live pool — PHP 8.5.12 `fpm-fcgi`, `opcache.enable=1`,
+`opcache.validate_timestamps=1`, `opcache.revalidate_freq=60`:
+
+| Situation | When a reader sees the new file |
+| --- | --- |
+| File replaced, opcache untouched | **61 s** — polled once a second, the flip came at 61 s; three trials confirmed the first response after a rewrite is still the previous version |
+| Same, then a token-scoped `opcache_reset()` | **first request** — 0.06 s after the reset call |
+| Real deploy (`mdscribe-deploy 3.6.1`) | switch at 15:10:26, reset at 15:10:26, the page named 3.6.1 at 15:10:27 (a poller on the live URL, once a second) |
+
+So the deadline is the ini value, not "minutes": a shared pool without a reset serves the
+previous code for up to `revalidate_freq` seconds, which is why the deploy resets it in the
+same second as the switch.
+
+**Trap when reading the settings:** on this host `php -i | grep opcache.revalidate_freq`
+prints `2`, because it describes the **CLI** binary and the CLI ini — not the pool. The pool's
+effective values have to be read from a worker (a temporary script that echoes
+`ini_get('opcache.revalidate_freq')`), or inferred from the measurement above.
 
 What actually clears it:
 
@@ -75,11 +92,10 @@ systemctl restart php8.5-fpm     # restart, not reload
 `php -r 'opcache_reset();'` does **not** help: the CLI has its own (here disabled) opcache
 segment, so it clears nothing the web pool sees. If a restart of a shared pool is not
 acceptable, call `opcache_reset()` from inside the pool — a temporary script in the document
-root that runs it and is deleted immediately, which is what `mdscribe-deploy` does.
+root that runs it and is deleted immediately, which is what `mdscribe-deploy` does through a
+one-shot token-scoped endpoint.
 
-`mdscribe-deploy` does this for you through a one-shot token-scoped endpoint in the site
-document root that calls `opcache_reset()` and is removed immediately. Measure before and
-after rather than trusting the footer:
+Measure before and after rather than trusting the footer:
 
 ```bash
 php /usr/local/lib/mdscribe/verify-tree.php <site-path> --fingerprint   # what is on disk

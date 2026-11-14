@@ -4,14 +4,16 @@ A self-hosted Markdown documentation platform: point it at a folder of `.md` fil
 CommonMark/GFM viewer, a searchable library, themes and an admin panel with an editor, revisions,
 backups and a self-updater. Plain PHP — no database, no framework, no build step on the server.
 
-**Version 3.6.0 "Signet" · PHP 8.5 (floor 8.5.0, verified on 8.5.12) · MIT licence.**
+**Version 3.6.1 "Cachet" · PHP 8.5 (floor 8.5.0, verified on 8.5.12) · MIT licence.**
 
-**New in 3.6.0:** a release you can *prove*. `tools/verify-release.php` checks the published
-archive against the manifest inside it and boots it; `mdscribe-deploy` places a release with one
-atomic switch, resets opcache, verifies the live site and rolls back by itself; and a deploy prints
-a tree fingerprint and a page fingerprint you can quote next to the tag. A browser gate now runs in
-CI, asset drift blocks a merge, and the updater installs the archive's own manifest. Details:
-[Changelog](Changelog) and [Updates](Updates).
+**New in 3.6.1:** the artifact is built by one command. `php tools/build-release.php --version=X
+--out=DIR` clones the release commit, installs runtime dependencies, regenerates the manifest inside
+that clone, re-verifies every entry against its file, and writes a flat archive plus its `.sha256` —
+refusing, by name, any file that is missing, changed after the manifest was built, or shipped without
+being listed. The manifest and every file mtime are pinned to the commit time, so two builds of one
+commit are byte-identical. Also in this release: the CSP header stopped repeating `img-src` sources,
+and the opcache window is a measured number (61 s without a reset, the first request with one).
+Details: [Changelog](Changelog) and [Updates](Updates).
 
 | | |
 | --- | --- |
