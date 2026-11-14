@@ -1,2 +1,2 @@
-MD.Scribe 3.5.0 "Loom" · PHP 8.5 (verified on 8.5.12) · MIT ·
+MD.Scribe 3.6.0 "Signet" · PHP 8.5 (verified on 8.5.12) · MIT ·
 [repository](https://github.com/paulmann/MD.Scribe) · [releases](https://github.com/paulmann/MD.Scribe/releases)

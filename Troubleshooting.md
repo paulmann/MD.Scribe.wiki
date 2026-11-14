@@ -20,6 +20,23 @@
 | Update "succeeds" but nothing changes | you are already on that release — the dry run reports `unchanged` per file | read `unchanged` and `verified` in the dry-run answer |
 | Setup page loops after a restore | `.md.ini` restored from an older snapshot without a password hash | set a password again, or restore the current `.md.ini` |
 
+## The page still shows the old version after an update
+
+The files are new, the page names the old release. This is opcache, not the update: it keys a
+script by the path it was asked for, so a stable request path plus a moved symlink keeps the
+old bytecode alive — and a graceful `systemctl reload` does not clear the shared segment.
+
+```bash
+php /usr/local/lib/mdscribe/verify-tree.php <site-path> --fingerprint   # what is on disk
+php /usr/local/lib/mdscribe/page-fingerprint.php https://host/path/     # what is served
+readlink -f <site-path>                                                 # where the symlink points
+curl -sI https://host/path/ | grep -i x-powered-by                      # what PHP reports
+```
+
+Tree fingerprint matches the release but `x-powered-by` does not → the bytecode is stale:
+restart the PHP-FPM pool (a reload is not enough), or use `mdscribe-deploy`, which resets
+opcache after every switch. Full explanation: [Updates](Updates#after-an-update).
+
 ## Reading the logs
 
 - `storage/logs/app-YYYY-MM-DD.log` — application log, one JSON object per line.

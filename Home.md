@@ -4,12 +4,14 @@ A self-hosted Markdown documentation platform: point it at a folder of `.md` fil
 CommonMark/GFM viewer, a searchable library, themes and an admin panel with an editor, revisions,
 backups and a self-updater. Plain PHP — no database, no framework, no build step on the server.
 
-**Version 3.5.0 "Loom" · PHP 8.5 (floor 8.5.0, verified on 8.5.12) · MIT licence.**
+**Version 3.6.0 "Signet" · PHP 8.5 (floor 8.5.0, verified on 8.5.12) · MIT licence.**
 
-**New in 3.5.0:** Mermaid 12.3.0 — edge IDs with animation, step-by-step flow animation, the
-circle/cross edge markers and the `@{ shape: … }` family, with the previous look kept as the
-default. A diagram repaired on the server now actually reaches the renderer. Details:
-[Markdown features](Markdown-Features#diagrams-mermaid-1230) and [Changelog](Changelog).
+**New in 3.6.0:** a release you can *prove*. `tools/verify-release.php` checks the published
+archive against the manifest inside it and boots it; `mdscribe-deploy` places a release with one
+atomic switch, resets opcache, verifies the live site and rolls back by itself; and a deploy prints
+a tree fingerprint and a page fingerprint you can quote next to the tag. A browser gate now runs in
+CI, asset drift blocks a merge, and the updater installs the archive's own manifest. Details:
+[Changelog](Changelog) and [Updates](Updates).
 
 | | |
 | --- | --- |

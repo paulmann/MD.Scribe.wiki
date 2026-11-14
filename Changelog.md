@@ -3,6 +3,28 @@
 The repository's [`CHANGELOG.md`](https://github.com/paulmann/MD.Scribe/blob/main/CHANGELOG.md) is the
 source of truth. This page is a summary of the current line.
 
+## 3.6.0 "Signet" — 2026-11-14
+
+**Added**
+
+- **`tools/verify-release.php`** — 17 checks over the published asset: the digest the release publishes, every manifest entry, a refusal of unexpected files, `php -S` on a free port, six routes, the PWA media type and the version on the page, then the browser gate pointed at that extracted tree.
+- **`tools/deploy/mdscribe-deploy`** — placement that proves itself: digest check, staged manifest check, one atomic symlink swap (`mv -T`), opcache reset, live verification, automatic rollback. `--dry-run`, `--status`, `--rollback`, `--install-tools`. Releases live side by side in `mdscribe.releases/`, runtime state in `mdscribe-data/`.
+- **Fingerprints** — `verify-tree.php --fingerprint` (a sha256 over the manifest's path/sha256 pairs, identical for two installations of one release) and `page-fingerprint.php` (the served HTML with the per-request nonce and CSRF token normalised away). The deploy prints both as `=== release evidence ===`.
+- **A rendering gate in CI** — `tools/frontend/check-render.mjs` drives a real browser: diagrams rendered, no failed diagram, no empty icon, KaTeX with zero errors, display math inside the column, zero CSP violations, zero console errors, the table fits and wraps, the shipped Mermaid major, theme re-render, and a fixture proving a server-side repair reaches the renderer.
+
+**Changed**
+
+- **Asset drift is blocking**, and it covers `public/assets` and `src/View/Icons.php`. Tailwind's inputs are pinned (`source(none)`): before, the word "invisible" in a changelog entry added a utility to the shipped stylesheet.
+- **PHPUnit 12.5.** One test exercises a path where the application logs through `error_log()`; the line is declared with `expectOutputRegex()` instead of silencing the check.
+
+**Fixed**
+
+- **The updater replaced the files but not the manifest.** `config/manifest.json` is excluded from its own file list, so the replacement loop could never carry it — after an update the tree held the new files while describing the old release, and every later status check reported them as locally modified. `apply()` now installs the archive's manifest, the previous one travels in the backup, and a restore puts the pairing back.
+- **`restoreApp()` skipped every nested file on Windows** — native separators failed a `/`-only allowlist, so `config/manifest.json` was silently dropped.
+- **A deploy could remove `vendor/` and still look successful** — `rsync --delete` from a git archive removed 731 files and every page served a fatal.
+- **A switch did not change the code that ran** — opcache keys scripts by the path it was asked for, not by the symlink target, so the site kept reporting the previous version for minutes; a reload does not clear the shared segment.
+- **Deployed files were world-writable** — an archive built by `zipfile` carries no POSIX modes and `unzip` produced `0666`.
+
 ## 3.5.0 "Loom" — 2026-11-14
 
 **Added**
