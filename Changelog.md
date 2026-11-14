@@ -3,6 +3,26 @@
 The repository's [`CHANGELOG.md`](https://github.com/paulmann/MD.Scribe/blob/main/CHANGELOG.md) is the
 source of truth. This page is a summary of the current line.
 
+## 3.5.0 "Loom" — 2026-11-14
+
+**Added**
+
+- **Mermaid 12.3.0.** Edge IDs with animation (`A e1@--> B`, `e1@{ animate: true }`), step-by-step flow animation (`e1@{ step: 1 }`, 12.3+), the `A ---o B` / `A ---x B` edge markers and the `@{ shape: … }` family. Verified on an 18-diagram matrix in a live browser: 17 render, the 18th is the deliberate broken fixture.
+- The 12 defaults are pinned to the previous appearance (`look: classic`, `layout: dagre`): a sequence diagram keeps its 11.x geometry exactly, a flowchart keeps 12's wider layout — measured, and written down in [Markdown features](Markdown-Features#diagrams-mermaid-1230).
+
+**Fixed**
+
+- **A repaired diagram was parsed unrepaired.** The server wrote the repaired source into the `<pre>` body and the author's text into `data-mermaid-source`, but the loader read the attribute — so every auto-repair was discarded and the diagram failed to parse while the badge announced the repair. Reproduced on 11.17.2 too, so the defect predates this release.
+- **The vendor rebuild dropped the icon fallback.** `node build.mjs --vendor` and `node generate-icons.mjs` both write `src/View/Icons.php`, but only the second added the `circle-alert` entry `Icons::svg()` falls back to; a rebuild left an empty `<svg>` for any unknown name. Both generators now apply the same rule and a test fails if the fallback disappears.
+
+**Changed**
+
+- `league/commonmark` 2.10.7, KaTeX 0.19.1, lucide 0.577, tailwind 4.3.5, esbuild 0.28.2, `actions/checkout@v7`, `actions/setup-node@v7`.
+- Dependabot runs monthly with a two-pull-request cap per ecosystem; lucide 1.x and phpunit 13.x are ignored by version (not by update type — `ignore` also silences security updates).
+
+The release archive `MD.Scribe-3.5.0.zip` was verified against its own manifest (979 entries, all
+sha256 matching) and served from a clean extraction before publishing.
+
 ## 3.4.4 "Keystone" — 2026-11-13
 
 Found by looking at the rendered page, not at the status codes.

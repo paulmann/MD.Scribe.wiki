@@ -4,7 +4,12 @@ A self-hosted Markdown documentation platform: point it at a folder of `.md` fil
 CommonMark/GFM viewer, a searchable library, themes and an admin panel with an editor, revisions,
 backups and a self-updater. Plain PHP — no database, no framework, no build step on the server.
 
-**Version 3.4.4 "Keystone" · PHP 8.5 (floor 8.5.0, verified on 8.5.12) · MIT licence.**
+**Version 3.5.0 "Loom" · PHP 8.5 (floor 8.5.0, verified on 8.5.12) · MIT licence.**
+
+**New in 3.5.0:** Mermaid 12.3.0 — edge IDs with animation, step-by-step flow animation, the
+circle/cross edge markers and the `@{ shape: … }` family, with the previous look kept as the
+default. A diagram repaired on the server now actually reaches the renderer. Details:
+[Markdown features](Markdown-Features#diagrams-mermaid-1230) and [Changelog](Changelog).
 
 | | |
 | --- | --- |
@@ -28,7 +33,7 @@ backups and a self-updater. Plain PHP — no database, no framework, no build st
 | [Updates](Updates) | How a release is applied and verified |
 | [Troubleshooting](Troubleshooting) | Symptom → cause → fix |
 | [Development](Development) | Tests, static analysis, release checklist |
-| [Changelog](Changelog) | What changed in 3.4.x |
+| [Changelog](Changelog) | What changed in 3.5.x |
 
 ## What it is not
 

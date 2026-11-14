@@ -32,6 +32,36 @@ info string, and footnotes.
 Each extension has its own `FEATURE_*` key in `.md.ini` (see [Configuration](Configuration)), so a
 strict CommonMark deployment is one config change away.
 
+## Diagrams (Mermaid 12.3.0)
+
+A ```` ```mermaid ```` fence is rendered locally by the vendored Mermaid build — no CDN, no network,
+CSP-safe (`style-src 'unsafe-inline'` is the documented trade-off, because the generated SVG carries
+inline styles).
+
+The bundle is **Mermaid 12.3.0** (5.5 MB raw, 1.6 MB gzip, injected only on pages that contain a
+diagram). What 12 adds for a document author:
+
+| Feature | Syntax |
+| --- | --- |
+| Edge IDs (for styling, classes and animation) | `A e1@--> B` |
+| Animated edge | `e1@{ animate: true }` or `e1@{ animation: fast }` |
+| Step-by-step flow animation (12.3+) | `e1@{ step: 1 }`, tuned by `flowchart.stepDuration` / `flowchart.stepNumbers` |
+| Circle and cross edge markers | `A ---o B`, `A ---x B` |
+| Extended shapes | `A@{ shape: manual-file, label: "File" }`, `cyl`, `doc`, `paper-tape`, `stored-data`, … |
+
+**The look is pinned to 11.x on purpose.** Mermaid 12 draws flowcharts with the `redux-color` theme,
+the `neo` look and an ELK layout by default, which would restyle every existing diagram without
+anyone asking; the loader sets `look: classic` and `layout: dagre`. Measured on the same document
+against 11.17.2: a sequence diagram keeps its geometry exactly (`-50 -10 514 451` on both), a
+flowchart is laid out with 12's wider spacing (`0 0 624.66 140` → `0 0 837.88 140`, same height,
+still scaled to the column).
+
+**Server-side auto-repair reaches the page.** The repair engine quotes node labels with unquoted
+parentheses, converts PlantUML `note … end note` blocks and `return`, replaces literal `\n`, closes
+`<br>`; the repaired source is what Mermaid parses, while the author's original stays behind the
+*Copy source* control. Repairs are listed under the diagram, and a diagram that still fails keeps its
+source visible and copyable.
+
 ## Code blocks
 
 Highlighted server-side with a local highlighter; the info string selects the language. Long blocks
