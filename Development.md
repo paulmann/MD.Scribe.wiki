@@ -55,7 +55,8 @@ smoke requests; plus a frontend build reproducibility job (a difference is repor
   from an extracted archive.
 - The manifest must be regenerated **after** the version bump and **in** the tree that will be zipped;
   a manifest regenerated in the working tree silently describes files that no longer match the
-  archive.
+  archive. `tools/build-release.php` does exactly that — which is why the committed
+  `config/manifest.json` describes the working tree, not a release.
 
 ## Code outside static analysis
 
