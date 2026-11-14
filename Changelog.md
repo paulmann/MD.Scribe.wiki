@@ -3,6 +3,32 @@
 The repository's [`CHANGELOG.md`](https://github.com/paulmann/MD.Scribe/blob/main/CHANGELOG.md) is the
 source of truth. This page is a summary of the current line.
 
+## 3.6.3 "Errata" — 2026-11-14
+
+### Fixed
+
+- **The library listed file names with their first character missing.** `scan()` walks a base
+  directory the path validator returns already resolved through `realpath()`, then built each
+  relative path against the *unresolved* root. With the documented layout
+  (`<release>/content -> mdscribe-data/content`) the prefixes differ in length, the cut lands
+  inside the last segment, and every file in a sub-directory loses its first letter:
+  `index.md` was listed as `ndex.md`, `autoyap-roles-security-2026-11-13.md` as
+  `utoyap-roles-security-2026-11-13.md`. The browser therefore offered links to names that do
+  not exist, and every one of them answered 404 — while the viewer itself was fine, because
+  `?file=autoyap/autoyap-roles-security-2026-11-13.md` returned 200. Paths are now relative
+  to the resolved root, and a path outside it is logged and skipped instead of truncated.
+- **A config that cannot be read is no longer replaced with defaults.** `Config::load()`
+  treated "file exists" as "readable", continued with empty values and rewrote the file, so a
+  config that was unreadable for the pool user (written by another user, mode 0640) was
+  replaced by defaults on the next request — silently, taking the site name and the home
+  document with it. It now runs on defaults, refuses to write, and logs the failure.
+
+### Verification
+
+- Linux as a non-root user: `OK (241 tests, 865 assertions)`, 0 skipped.
+- Live: the browser lists `autoyap/autoyap-roles-security-2026-11-13.md`, all 13 links on the
+  page answer 200, tree fingerprint `06479d12…` (988 entries, 3.6.3).
+
 ## 3.6.2 "Colophon" — 2026-11-14
 
 A colophon is the note at the end of a book that says how it was made. This release

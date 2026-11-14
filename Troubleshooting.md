@@ -20,6 +20,35 @@
 | Update "succeeds" but nothing changes | you are already on that release — the dry run reports `unchanged` per file | read `unchanged` and `verified` in the dry-run answer |
 | Setup page loops after a restore | `.md.ini` restored from an older snapshot without a password hash | set a password again, or restore the current `.md.ini` |
 
+## A document opens from search but a link from the library gives 404
+
+The link in the library table was built from a truncated name: before 3.6.3 the scanner made
+paths relative to the unresolved browse root, so with a symlinked content directory every
+file in a sub-folder lost its first letter (`index.md` listed as `ndex.md`). The viewer was
+never affected — the same document opened fine at its real path. Fixed in 3.6.3. To confirm
+on any version, compare what the library links to with what is on disk:
+
+```bash
+curl -s "https://host/index.php?page=browser&dir=THE_FOLDER" | grep -o 'file=[^"&]*' | head
+ls -la /path/to/content/THE_FOLDER
+```
+
+## The site name, home page or other settings reset themselves
+
+Until 3.6.3 a configuration file that existed but could not be read was replaced with defaults
+on the next request: `Config` treated "the file is there" as "the file is readable", carried
+on with empty values and rewrote it. The usual cause is ownership — a `.md.ini` edited by
+`root` or by a CLI script is `root:root 0640`, while PHP-FPM runs as the site user.
+
+```bash
+stat -c '%U:%G %a %s' /path/to/mdscribe-data/.md.ini   # must be owned by the pool user
+readlink /path/to/mdscribe/.md.ini                    # and must still be a symlink
+```
+
+Fix the ownership (`chown site:site`, mode `0640`) and restore the values from a backup; from
+3.6.3 the application logs `cannot read … running on defaults, refusing to write` instead of
+overwriting, and a copy of the pre-restore file is worth keeping.
+
 ## The page still shows the old version after an update
 
 The files are new, the page names the old release. This is opcache, not the update: it keys a

@@ -1,4 +1,4 @@
-**MD.Scribe 3.6.2**
+**MD.Scribe 3.6.3**
 
 - [Home](Home)
 - [Getting started](Getting-Started)

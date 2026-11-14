@@ -4,18 +4,16 @@ A self-hosted Markdown documentation platform: point it at a folder of `.md` fil
 CommonMark/GFM viewer, a searchable library, themes and an admin panel with an editor, revisions,
 backups and a self-updater. Plain PHP — no database, no framework, no build step on the server.
 
-**Version 3.6.2 "Colophon" · PHP 8.5 (floor 8.5.0, verified on 8.5.12) · MIT licence.**
+**Version 3.6.3 "Errata" · PHP 8.5 (floor 8.5.0, verified on 8.5.12) · MIT licence.**
 
-**New in 3.6.2:** the release archive is *reproducible*. `php tools/build-release.php
---version=X --out=DIR` builds it from the tag, and the same commit now yields the same
-bytes on Windows, on Debian and on GitHub's Ubuntu runner — measured, `aa6ae601…` in all
-three — because the zip is written by hand (fixed source system, modes, and a commit-time
-timestamp in UTC) and `COMPOSER_ROOT_VERSION` is pinned. A job rebuilds every published
-release and refuses a digest that does not match. Also in this release: settings are
-written *through* the deploy's `.md.ini` symlink instead of replacing it — before that, one
-page request moved the live config into the release directory, where the next upgrade
-would have discarded it — and the cost of a shorter opcache window is measured
-(0.17 ms per request against 39 ms). Details: [Changelog](Changelog) and [Updates](Updates).
+**New in 3.6.3:** two defects that both looked like "the site lost its content". The library
+listed file names with their first character missing whenever the content directory is a
+symlink — the documented release layout — so `index.md` appeared as `ndex.md` and every link
+the browser offered answered 404 while the viewer itself was fine. And a configuration file
+that cannot be read is no longer replaced with defaults: that path silently reset the site
+name and the home document when a config written by one user was unreadable for the pool.
+Both are covered by tests; the second one is staged on Linux, where a file can be made
+unreadable. Details: [Changelog](Changelog) and [Troubleshooting](Troubleshooting).
 
 | | |
 | --- | --- |
