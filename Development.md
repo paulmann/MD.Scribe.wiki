@@ -22,7 +22,7 @@ pwsh -NoProfile -File tools/Invoke-ProjectDoctrine.ps1
 
 Checks over the project's own conventions (version carriers, manifest freshness, sanitizer
 allowlist shape, cache key content, admin page registration, wikilink contract and more). Baseline at
-3.6.1 on PHP 8.5.12: **0 errors, 0 warnings** (12 checks). A red run is a real finding — but compare with the
+3.6.2 on PHP 8.5.12: **0 errors, 0 warnings** (12 checks). A red run is a real finding — but compare with the
 baseline before blaming your change.
 
 ## Continuous integration
@@ -47,6 +47,21 @@ smoke requests; plus a frontend build reproducibility job (a difference is repor
    release asset, not a branch tarball.
 9. Deploy the release to a real host and run the checks in [Getting started](Getting-Started) and
    [Updates](Updates) before telling anyone it works.
+
+### The published archive is rebuilt by CI
+
+`.github/workflows/release.yml` fires on `release: published`: it builds the tag twice,
+compares the two digests, compares the digest with the published asset through the API and
+runs `verify-release` on its own rebuild. A red run means the artifact is not reproducible
+from the tag — a real finding, not a flaky job.
+
+Two things make that hold, and both were measured rather than assumed: the zip is written by
+hand (fixed source system, mode 0644, a commit-time timestamp in UTC, no extra fields), and
+`COMPOSER_ROOT_VERSION` is pinned, because Composer otherwise writes `dev-main` or `v3.6.2`
+into `vendor/composer/installed.php` depending on whether the tag existed when the build ran.
+Measured: the same commit on Windows, on Debian (PHP 8.5.12, Composer 2.10.3) and on
+GitHub's Ubuntu runner gives one digest; before the fix, Windows and Linux differed while
+every manifest hash was identical.
 
 ### Two traps worth knowing
 

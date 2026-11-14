@@ -58,6 +58,14 @@ writability, config sanity, manifest state and more. The panel shows the same li
 health**. Also available: index stats and rebuild, link check (broken links, broken media, orphans),
 log tail, audit trail of settings and content changes.
 
+## Machine API key
+
+`API_KEY` in `.md.ini` (generated on first load, `mdv_` + 40 hex characters) authenticates
+the JSON API at `updater.php?api_key=…`: `status`, `conflicts` and `install&dry_run=1` are
+read-only, and `install` also requires `ALLOW_UPDATE = true`. Regenerate it in Admin →
+Settings → Security; the old key stops working immediately. Keep it out of tickets, logs and
+screenshots — it is a credential, not an identifier.
+
 ## Settings
 
 The panel edits `.md.ini` through `settings.set` with validation — an unknown key or a bad type is

@@ -4,16 +4,18 @@ A self-hosted Markdown documentation platform: point it at a folder of `.md` fil
 CommonMark/GFM viewer, a searchable library, themes and an admin panel with an editor, revisions,
 backups and a self-updater. Plain PHP — no database, no framework, no build step on the server.
 
-**Version 3.6.1 "Cachet" · PHP 8.5 (floor 8.5.0, verified on 8.5.12) · MIT licence.**
+**Version 3.6.2 "Colophon" · PHP 8.5 (floor 8.5.0, verified on 8.5.12) · MIT licence.**
 
-**New in 3.6.1:** the artifact is built by one command. `php tools/build-release.php --version=X
---out=DIR` clones the release commit, installs runtime dependencies, regenerates the manifest inside
-that clone, re-verifies every entry against its file, and writes a flat archive plus its `.sha256` —
-refusing, by name, any file that is missing, changed after the manifest was built, or shipped without
-being listed. The manifest and every file mtime are pinned to the commit time, so two builds of one
-commit are byte-identical. Also in this release: the CSP header stopped repeating `img-src` sources,
-and the opcache window is a measured number (61 s without a reset, the first request with one).
-Details: [Changelog](Changelog) and [Updates](Updates).
+**New in 3.6.2:** the release archive is *reproducible*. `php tools/build-release.php
+--version=X --out=DIR` builds it from the tag, and the same commit now yields the same
+bytes on Windows, on Debian and on GitHub's Ubuntu runner — measured, `aa6ae601…` in all
+three — because the zip is written by hand (fixed source system, modes, and a commit-time
+timestamp in UTC) and `COMPOSER_ROOT_VERSION` is pinned. A job rebuilds every published
+release and refuses a digest that does not match. Also in this release: settings are
+written *through* the deploy's `.md.ini` symlink instead of replacing it — before that, one
+page request moved the live config into the release directory, where the next upgrade
+would have discarded it — and the cost of a shorter opcache window is measured
+(0.17 ms per request against 39 ms). Details: [Changelog](Changelog) and [Updates](Updates).
 
 | | |
 | --- | --- |

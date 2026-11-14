@@ -3,6 +3,56 @@
 The repository's [`CHANGELOG.md`](https://github.com/paulmann/MD.Scribe/blob/main/CHANGELOG.md) is the
 source of truth. This page is a summary of the current line.
 
+## 3.6.2 "Colophon" — 2026-11-14
+
+A colophon is the note at the end of a book that says how it was made. This release
+answers the same question for the archive: it is byte-identical wherever it is built, and
+a job rebuilds every published release to say so.
+
+### Fixed
+
+- **Settings written through a symlinked `.md.ini` no longer replace the link.** In the
+  release-directory layout the deploy points `.md.ini` at `mdscribe-data/.md.ini`. `rename()`
+  replaces the link, not its target, so the app's atomic write turned the layout inside out.
+  Measured in production: after one page request the release held a 1 125-byte regular
+  `.md.ini` while the data directory kept an 18-byte seed — and every deploy seeds the new
+  release from that seed, so **every panel setting, the admin password hash included, would
+  have been discarded on the next upgrade**. Writes now resolve a symlinked path once and
+  land in the target, atomically, leaving the link in place.
+
+### Added
+
+- **`.github/workflows/release.yml`** — on every published release it rebuilds the tag twice,
+  asserts both archives are byte-identical, compares the digest with the published asset and
+  runs `verify-release` on the rebuilt copy. It never uploads, so the comparison cannot be
+  made true by the job itself.
+
+### Changed
+
+- **The archive is a deterministic zip.** Two builds of one commit used to differ by platform
+  (same size, same 987 manifest hashes, `1259cc70…` on Windows vs `ab6c1f2d…` on Linux)
+  because `ZipArchive` decides the container's metadata. The archive is written by hand with
+  every choice fixed. Measured: Windows, Debian and GitHub's Ubuntu runner all produce
+  `aa6ae601…` for 3.6.2.
+- **`COMPOSER_ROOT_VERSION` is pinned.** Composer records the root package version in
+  `vendor/composer/installed.php`, resolved from git — `dev-main` on a branch or an untagged
+  commit, `v3.6.1` at the tag. That one file moved the digest by its whole value.
+- **The cost of a shorter opcache window is measured** — about 0.17 ms per request against a
+  39 ms mean; see [Updates](Updates#what-shortening-the-window-would-cost-measured-2026-11-14).
+
+### Verification
+
+- PHPUnit `236 tests, 846 assertions, 1 skipped` (the skip is a dangling symlink, which
+  Windows cannot create), PHPStan level 6 clean, doctrine checker 12/0/0.
+- `MD.Scribe-3.6.2.zip`, 4 267 955 bytes, sha256
+  `aa6ae601cd3dc219e3ba7a600966334dd7ed0f431067e7a94b953711ac3a9f5b`, 988 manifest entries,
+  1022 files. `verify-release` 17/17 on the built archive, and the release job 17/17 on its
+  own rebuild.
+- Deployed: tree fingerprint
+  `5c4ce6668071c15af5ddd740eb9b4fe81989327c4b42bd2ac9370448eaa4d8d5` (988, 3.6.2), page
+  fingerprint `85a5701cefa7ca8b8246a2d907f29fb3652860ff24723f0552854510521f11e6`
+  (76 326 bytes); the machine API reports 988 files, all present.
+
 ## 3.6.1 "Cachet" — 2026-11-14
 
 A cachet is the seal stamped on a document to prove it is genuine — one step past 3.6.0's
